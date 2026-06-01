@@ -1,13 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Calendar, User, ArrowRight, BookOpen } from 'lucide-react'
-import { fadeInUp } from '@/lib/utils-rumah-yoga'
 
 interface Article {
   id: string
@@ -55,92 +53,80 @@ export function Articles() {
   return (
     <section id="artikel" className="py-20 lg:py-28 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={{
-            hidden: { opacity: 0 },
-            visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
-          }}
-        >
-          <motion.div variants={fadeInUp} className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 mb-4">
-              Artikel
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-              Artikel Kesehatan
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              Baca artikel terbaru seputar yoga, kesehatan, dan gaya hidup sehat
-            </p>
-          </motion.div>
+        <div className="text-center mb-16">
+          <span className="inline-block px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 mb-4">
+            Artikel
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+            Artikel Kesehatan
+          </h2>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+            Baca artikel terbaru seputar yoga, kesehatan, dan gaya hidup sehat
+          </p>
+        </div>
 
-          {loading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-72 rounded-2xl bg-muted animate-pulse" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {articles.map((article) => (
-                <motion.div
-                  key={article.id}
-                  variants={fadeInUp}
-                  whileHover={{ y: -6, transition: { duration: 0.3 } }}
-                  className="group cursor-pointer"
-                  onClick={() => setSelectedArticle(article)}
-                >
-                  <Card className="h-full shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden">
-                    {/* Image */}
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={article.image || '/images/article-1.jpg'}
-                        alt={article.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                      />
-                      <div className="absolute top-3 left-3">
-                        <Badge className={CATEGORY_COLORS[article.category] || 'bg-gray-100 text-gray-700'}>
-                          {article.category}
-                        </Badge>
-                      </div>
+        {loading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-72 rounded-2xl bg-muted animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {articles.map((article) => (
+              <div
+                key={article.id}
+                className="group cursor-pointer"
+                onClick={() => setSelectedArticle(article)}
+              >
+                <Card className="h-full shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden hover:-translate-y-1.5">
+                  {/* Image */}
+                  <div className="relative h-48 overflow-hidden">
+                    <img
+                      src={article.image || '/images/article-1.jpg'}
+                      alt={article.title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 left-3">
+                      <Badge className={CATEGORY_COLORS[article.category] || 'bg-gray-100 text-gray-700'}>
+                        {article.category}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <CardContent className="p-5 space-y-3">
+                    <h3 className="font-bold text-lg text-foreground line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      {article.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {article.excerpt}
+                    </p>
+
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
+                      <span className="flex items-center gap-1">
+                        <User className="h-3.5 w-3.5" />
+                        {article.author}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" />
+                        {formatDate(article.createdAt)}
+                      </span>
                     </div>
 
-                    <CardContent className="p-5 space-y-3">
-                      <h3 className="font-bold text-lg text-foreground line-clamp-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                        {article.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground line-clamp-2">
-                        {article.excerpt}
-                      </p>
-
-                      <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
-                        <span className="flex items-center gap-1">
-                          <User className="h-3.5 w-3.5" />
-                          {article.author}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {formatDate(article.createdAt)}
-                        </span>
-                      </div>
-
-                      <Button
-                        variant="ghost"
-                        className="w-full text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 -ml-2"
-                      >
-                        <BookOpen className="h-4 w-4 mr-1" />
-                        Baca Selengkapnya
-                        <ArrowRight className="h-4 w-4 ml-1" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </motion.div>
+                    <Button
+                      variant="ghost"
+                      className="w-full text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 -ml-2"
+                    >
+                      <BookOpen className="h-4 w-4 mr-1" />
+                      Baca Selengkapnya
+                      <ArrowRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Article Detail Dialog */}

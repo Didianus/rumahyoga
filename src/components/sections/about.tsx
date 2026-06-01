@@ -1,9 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Eye, Target, CheckCircle2 } from 'lucide-react'
-import { fadeInUp } from '@/lib/utils-rumah-yoga'
 
 const MISI_POINTS = [
   'Menyediakan program yoga berkualitas untuk semua tingkatan',
@@ -17,17 +15,9 @@ export function About() {
   return (
     <section id="tentang" className="py-20 lg:py-28 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={{
-            hidden: { opacity: 0 },
-            visible: { opacity: 1, transition: { staggerChildren: 0.15 } },
-          }}
-        >
+        <div>
           {/* Section Title */}
-          <motion.div variants={fadeInUp} className="text-center mb-16">
+          <div className="text-center mb-16">
             <span className="inline-block px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 mb-4">
               Tentang Kami
             </span>
@@ -38,12 +28,12 @@ export function About() {
               Rumah Yoga didirikan dengan visi untuk menyediakan ruang yang aman dan nyaman
               bagi siapa saja yang ingin menjelajahi perjalanan yoga dan meditasi.
             </p>
-          </motion.div>
+          </div>
 
           {/* Content Grid */}
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             {/* Left - Image */}
-            <motion.div variants={fadeInUp} className="relative">
+            <div className="relative">
               <div className="relative rounded-2xl overflow-hidden shadow-xl">
                 <img
                   src="/images/hatha-yoga.jpg"
@@ -57,10 +47,10 @@ export function About() {
                 <p className="text-2xl font-bold">10+</p>
                 <p className="text-sm text-emerald-100">Tahun Pengalaman</p>
               </div>
-            </motion.div>
+            </div>
 
             {/* Right - Visi & Misi */}
-            <motion.div variants={fadeInUp} className="space-y-6">
+            <div className="space-y-6">
               <Card className="border-l-4 border-l-emerald-500 shadow-md hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-3">
@@ -98,9 +88,9 @@ export function About() {
                   </ul>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )
