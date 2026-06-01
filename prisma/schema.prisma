@@ -143,3 +143,34 @@ model Admin {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+model Order {
+  id              String   @id @default(cuid())
+  orderType       String   // membership, booking
+  customerId      String?  // member id for membership orders
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  itemName        String   // membership plan name or class name
+  amount          Int      @default(0) // price in IDR
+  paymentMethod   String?  // BCA, BNI, Mandiri, GoPay, OVO, DANA, ShopeePay
+  paymentStatus   String   @default("unpaid") // unpaid, paid
+  status          String   @default("pending") // pending, confirmed, cancelled, completed
+  notes           String?
+  confirmedAt     String?
+  bookingId       String?  // reference to Booking if orderType=booking
+  membershipPlan  String?  // plan name if orderType=membership
+  planDuration    String?  // plan duration
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  type        String   // new_member, new_booking, payment_received
+  title       String
+  message     String
+  referenceId String?  // order id or booking id
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}

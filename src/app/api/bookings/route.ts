@@ -123,6 +123,32 @@ export async function POST(request: NextRequest) {
         data: { currentBooked: { increment: 1 } },
       })
 
+      // Create Order record for booking
+      const order = await tx.order.create({
+        data: {
+          orderType: 'booking',
+          customerName: memberName,
+          customerEmail: memberEmail,
+          customerPhone: memberPhone,
+          itemName: `${schedule.program.name} - ${schedule.dayOfWeek} ${schedule.startTime}-${schedule.endTime}`,
+          amount: 0,
+          paymentStatus: 'paid',
+          status: 'confirmed',
+          notes: notes || null,
+          bookingId: newBooking.id,
+        },
+      })
+
+      // Create notification for admin
+      await tx.notification.create({
+        data: {
+          type: 'new_booking',
+          title: 'Booking Kelas Baru',
+          message: `${memberName} booking kelas ${schedule.program.name} (${schedule.dayOfWeek}, ${schedule.startTime}-${schedule.endTime}) tanggal ${classDate}`,
+          referenceId: order.id,
+        },
+      })
+
       return newBooking
     })
 

@@ -107,7 +107,36 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    return NextResponse.json({ ...member, planPrice: plan?.price || 0, planDuration: plan?.duration || '' }, { status: 201 })
+    // Create Order record for membership purchase
+    const order = await db.order.create({
+      data: {
+        orderType: 'membership',
+        customerId: member.id,
+        customerName: fullName,
+        customerEmail: email,
+        customerPhone: phone,
+        itemName: `Paket Membership ${membershipPlan}`,
+        amount: plan?.price || 0,
+        paymentMethod: paymentMethod || null,
+        paymentStatus: 'unpaid',
+        status: 'pending',
+        notes: notes || null,
+        membershipPlan,
+        planDuration: plan?.duration || '',
+      },
+    })
+
+    // Create notification for admin
+    await db.notification.create({
+      data: {
+        type: 'new_member',
+        title: 'Pendaftaran Member Baru',
+        message: `${fullName} mendaftar paket ${membershipPlan} (${paymentMethod || 'belum pilih pembayaran'}) - ${plan ? `Rp ${plan.price.toLocaleString('id-ID')}` : 'harga belum ditentukan'}`,
+        referenceId: order.id,
+      },
+    })
+
+    return NextResponse.json({ ...member, planPrice: plan?.price || 0, planDuration: plan?.duration || '', orderId: order.id }, { status: 201 })
   } catch (error) {
     console.error('Error creating member:', error)
     return NextResponse.json(
