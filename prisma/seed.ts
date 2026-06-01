@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -15,6 +16,19 @@ async function main() {
   await prisma.instructor.deleteMany();
   await prisma.program.deleteMany();
   await prisma.membershipPlan.deleteMany();
+  await prisma.admin.deleteMany();
+
+  // Admin Account
+  const hashedPassword = await bcrypt.hash('admin123', 10);
+  await prisma.admin.create({
+    data: {
+      name: 'Admin Rumah Yoga',
+      email: 'admin@rumahyoga.com',
+      password: hashedPassword,
+      role: 'superadmin',
+    },
+  });
+  console.log('✅ Admin account created (email: admin@rumahyoga.com, password: admin123)');
 
   // Membership Plans
   const basicPlan = await prisma.membershipPlan.create({

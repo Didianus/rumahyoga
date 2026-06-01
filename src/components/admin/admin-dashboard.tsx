@@ -4,7 +4,15 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   LayoutDashboard,
   Users,
@@ -19,8 +27,12 @@ import {
   ArrowLeft,
   Menu,
   Flower2,
+  LogOut,
+  User,
+  Shield,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/components/auth-provider'
 import { AdminOverview } from './admin-overview'
 import { AdminMembers } from './admin-members'
 import { AdminBookings } from './admin-bookings'
@@ -55,13 +67,24 @@ function SidebarContent({
   activePage,
   setActivePage,
   onBackToSite,
+  onLogout,
+  adminName,
   onNavClick,
 }: {
   activePage: AdminPage
   setActivePage: (page: AdminPage) => void
   onBackToSite: () => void
+  onLogout: () => void
+  adminName: string
   onNavClick?: () => void
 }) {
+  const initials = adminName
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2)
+
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
@@ -70,6 +93,26 @@ function SidebarContent({
         <div>
           <h1 className="text-lg font-bold text-white">Rumah Yoga</h1>
           <p className="text-xs text-slate-400">Admin Panel</p>
+        </div>
+      </div>
+
+      <Separator className="bg-slate-700" />
+
+      {/* Admin User Info */}
+      <div className="px-4 py-3">
+        <div className="flex items-center gap-3 px-2 py-2 rounded-lg bg-slate-800/50">
+          <Avatar className="h-8 w-8 bg-emerald-600">
+            <AvatarFallback className="bg-emerald-600 text-white text-xs font-semibold">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-white truncate">{adminName}</p>
+            <p className="text-xs text-slate-400 flex items-center gap-1">
+              <Shield className="h-3 w-3" />
+              Administrator
+            </p>
+          </div>
         </div>
       </div>
 
@@ -104,8 +147,8 @@ function SidebarContent({
 
       <Separator className="bg-slate-700" />
 
-      {/* Back to site */}
-      <div className="p-4">
+      {/* Bottom Actions */}
+      <div className="p-4 space-y-2">
         <Button
           variant="outline"
           className="w-full border-slate-600 text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -113,6 +156,14 @@ function SidebarContent({
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Kembali ke Website
+        </Button>
+        <Button
+          variant="ghost"
+          className="w-full text-red-400 hover:text-red-300 hover:bg-red-500/10"
+          onClick={onLogout}
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Keluar
         </Button>
       </div>
     </div>
@@ -122,6 +173,14 @@ function SidebarContent({
 export function AdminDashboard({ onBackToSite }: AdminDashboardProps) {
   const [activePage, setActivePage] = useState<AdminPage>('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { admin, logout } = useAuth()
+
+  const handleLogout = () => {
+    logout()
+    onBackToSite()
+  }
+
+  const adminName = admin?.name || 'Admin'
 
   const renderPage = () => {
     switch (activePage) {
@@ -141,6 +200,13 @@ export function AdminDashboard({ onBackToSite }: AdminDashboardProps) {
 
   const pageTitle = NAV_ITEMS.find((item) => item.key === activePage)?.label || 'Ringkasan'
 
+  const initials = adminName
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2)
+
   return (
     <div className="min-h-screen flex bg-slate-50 dark:bg-slate-900">
       {/* Desktop Sidebar */}
@@ -149,6 +215,8 @@ export function AdminDashboard({ onBackToSite }: AdminDashboardProps) {
           activePage={activePage}
           setActivePage={setActivePage}
           onBackToSite={onBackToSite}
+          onLogout={handleLogout}
+          adminName={adminName}
         />
       </aside>
 
@@ -160,6 +228,8 @@ export function AdminDashboard({ onBackToSite }: AdminDashboardProps) {
             activePage={activePage}
             setActivePage={setActivePage}
             onBackToSite={onBackToSite}
+            onLogout={handleLogout}
+            adminName={adminName}
             onNavClick={() => setMobileOpen(false)}
           />
         </SheetContent>
@@ -168,16 +238,53 @@ export function AdminDashboard({ onBackToSite }: AdminDashboardProps) {
       {/* Main Content */}
       <div className="flex-1 lg:ml-64">
         {/* Top bar */}
-        <header className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b px-4 sm:px-6 py-4 flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{pageTitle}</h2>
+        <header className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b px-4 sm:px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={() => setMobileOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{pageTitle}</h2>
+          </div>
+
+          {/* Admin User Menu (Desktop) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="flex items-center gap-2 px-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="bg-emerald-600 text-white text-xs font-semibold">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="hidden sm:inline text-sm font-medium text-slate-700 dark:text-slate-200">
+                  {adminName}
+                </span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem disabled className="flex items-center gap-2">
+                <User className="h-4 w-4" />
+                <div className="flex flex-col">
+                  <span className="font-medium">{adminName}</span>
+                  <span className="text-xs text-muted-foreground">{admin?.email}</span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onBackToSite} className="cursor-pointer">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Kembali ke Website
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout} className="text-red-600 cursor-pointer">
+                <LogOut className="h-4 w-4 mr-2" />
+                Keluar
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </header>
 
         {/* Page Content */}

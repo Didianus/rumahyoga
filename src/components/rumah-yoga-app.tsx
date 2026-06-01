@@ -15,10 +15,13 @@ import { Articles } from '@/components/sections/articles'
 import { Contact } from '@/components/sections/contact'
 import { Footer } from '@/components/sections/footer'
 import { AdminDashboard } from '@/components/admin/admin-dashboard'
+import { AdminLogin } from '@/components/admin/admin-login'
+import { AuthProvider, useAuth } from '@/components/auth-provider'
 
-export function RumahYogaApp() {
+function RumahYogaAppContent() {
   const [activeSection, setActiveSection] = useState('beranda')
   const [isAdminView, setIsAdminView] = useState(false)
+  const { isAuthenticated, isLoading } = useAuth()
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const scrollToSection = useCallback((id: string) => {
@@ -83,7 +86,26 @@ export function RumahYogaApp() {
     setIsAdminView((prev) => !prev)
   }, [])
 
+  // If in admin view, check authentication
   if (isAdminView) {
+    // Show loading state
+    if (isLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900">
+          <div className="flex flex-col items-center gap-4">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
+            <p className="text-slate-400 text-sm">Memeriksa autentikasi...</p>
+          </div>
+        </div>
+      )
+    }
+
+    // If not authenticated, show login page
+    if (!isAuthenticated) {
+      return <AdminLogin onBackToSite={toggleAdminView} />
+    }
+
+    // If authenticated, show admin dashboard
     return <AdminDashboard onBackToSite={toggleAdminView} />
   }
 
@@ -105,5 +127,13 @@ export function RumahYogaApp() {
       </main>
       <Footer onScrollTo={scrollToSection} />
     </div>
+  )
+}
+
+export function RumahYogaApp() {
+  return (
+    <AuthProvider>
+      <RumahYogaAppContent />
+    </AuthProvider>
   )
 }
