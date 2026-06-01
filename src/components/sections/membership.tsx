@@ -1,0 +1,349 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { CheckCircle2, Crown, Sparkles, Star, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { fadeInUp, formatRupiah } from '@/lib/utils-rumah-yoga'
+
+interface MembershipPlan {
+  id: string
+  name: string
+  price: number
+  duration: string
+  features: string
+  popular: boolean
+}
+
+export function Membership() {
+  const [plans, setPlans] = useState<MembershipPlan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [selectedPlan, setSelectedPlan] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  // Form state
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    address: '',
+    gender: '',
+    dateOfBirth: '',
+    membershipPlan: '',
+    notes: '',
+  })
+
+  useEffect(() => {
+    fetch('/api/membership-plans')
+      .then((res) => res.json())
+      .then((data) => {
+        setPlans(data)
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
+  }, [])
+
+  const handleOpenDialog = (planName: string) => {
+    setSelectedPlan(planName)
+    setFormData((prev) => ({ ...prev, membershipPlan: planName }))
+    setDialogOpen(true)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!formData.fullName || !formData.email || !formData.phone || !formData.address || !formData.gender || !formData.dateOfBirth || !formData.membershipPlan) {
+      toast.error('Mohon lengkapi semua field yang wajib diisi')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal mendaftar')
+      }
+
+      toast.success('Pendaftaran berhasil! Selamat bergabung di Rumah Yoga 🎉')
+      setDialogOpen(false)
+      setFormData({
+        fullName: '',
+        email: '',
+        phone: '',
+        address: '',
+        gender: '',
+        dateOfBirth: '',
+        membershipPlan: '',
+        notes: '',
+      })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Terjadi kesalahan')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const getPlanIcon = (name: string) => {
+    if (name.toLowerCase().includes('basic')) return Star
+    if (name.toLowerCase().includes('premium')) return Crown
+    return Sparkles
+  }
+
+  const getPlanColor = (name: string) => {
+    if (name.toLowerCase().includes('basic')) return 'from-emerald-500 to-teal-500'
+    if (name.toLowerCase().includes('premium')) return 'from-violet-500 to-purple-500'
+    return 'from-amber-500 to-orange-500'
+  }
+
+  return (
+    <section id="membership" className="py-20 lg:py-28 bg-muted/30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-100px' }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
+          }}
+        >
+          <motion.div variants={fadeInUp} className="text-center mb-16">
+            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 mb-4">
+              Membership
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+              Pilihan Membership
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+              Pilih paket membership yang sesuai dengan kebutuhan dan gaya hidup Anda
+            </p>
+          </motion.div>
+
+          {loading ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-96 rounded-2xl bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+              {plans.map((plan) => {
+                const Icon = getPlanIcon(plan.name)
+                const features = plan.features
+                  ? plan.features.split(',').map((f) => f.trim())
+                  : []
+
+                return (
+                  <motion.div
+                    key={plan.id}
+                    variants={fadeInUp}
+                    whileHover={{ y: -8, transition: { duration: 0.3 } }}
+                    className="relative"
+                  >
+                    {plan.popular && (
+                      <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
+                        <Badge className="bg-gradient-to-r from-violet-500 to-purple-500 text-white px-4 py-1 text-sm border-0 shadow-md">
+                          ⭐ Paling Populer
+                        </Badge>
+                      </div>
+                    )}
+                    <Card
+                      className={`h-full shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden ${
+                        plan.popular ? 'ring-2 ring-violet-500' : ''
+                      }`}
+                    >
+                      {/* Gradient header */}
+                      <div
+                        className={`bg-gradient-to-r ${getPlanColor(plan.name)} p-6 text-white text-center`}
+                      >
+                        <Icon className="h-10 w-10 mx-auto mb-3" />
+                        <h3 className="text-2xl font-bold">{plan.name}</h3>
+                        <p className="text-white/80 text-sm mt-1">{plan.duration}</p>
+                        <div className="mt-4">
+                          <span className="text-4xl font-bold">
+                            {formatRupiah(plan.price)}
+                          </span>
+                          <span className="text-white/70 text-sm"> / bulan</span>
+                        </div>
+                      </div>
+
+                      <CardContent className="p-6">
+                        <ul className="space-y-3 mb-6">
+                          {features.map((feature, i) => (
+                            <li key={i} className="flex items-center gap-3">
+                              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span className="text-sm text-muted-foreground">{feature}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <Button
+                          className={`w-full ${
+                            plan.popular
+                              ? 'bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white'
+                              : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                          }`}
+                          onClick={() => handleOpenDialog(plan.name)}
+                        >
+                          Daftar Sekarang
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )
+              })}
+            </div>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Registration Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-center">
+              Pendaftaran Member
+            </DialogTitle>
+            <p className="text-center text-muted-foreground text-sm">
+              Paket: <span className="font-semibold text-emerald-600">{selectedPlan}</span>
+            </p>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="fullName">Nama Lengkap *</Label>
+              <Input
+                id="fullName"
+                placeholder="Masukkan nama lengkap"
+                value={formData.fullName}
+                onChange={(e) => setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="contoh@email.com"
+                value={formData.email}
+                onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="phone">Nomor Telepon *</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="08xxxxxxxxxx"
+                value={formData.phone}
+                onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="address">Alamat *</Label>
+              <Input
+                id="address"
+                placeholder="Masukkan alamat lengkap"
+                value={formData.address}
+                onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Jenis Kelamin *</Label>
+              <RadioGroup
+                value={formData.gender}
+                onValueChange={(value) => setFormData((prev) => ({ ...prev, gender: value }))}
+                className="flex gap-4"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="Laki-laki" id="male" />
+                  <Label htmlFor="male" className="cursor-pointer">Laki-laki</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="Perempuan" id="female" />
+                  <Label htmlFor="female" className="cursor-pointer">Perempuan</Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="dateOfBirth">Tanggal Lahir *</Label>
+              <Input
+                id="dateOfBirth"
+                type="date"
+                value={formData.dateOfBirth}
+                onChange={(e) => setFormData((prev) => ({ ...prev, dateOfBirth: e.target.value }))}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="membershipPlan">Pilihan Paket</Label>
+              <Select
+                value={formData.membershipPlan}
+                onValueChange={(value) => setFormData((prev) => ({ ...prev, membershipPlan: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih paket" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Basic">Basic</SelectItem>
+                  <SelectItem value="Premium">Premium</SelectItem>
+                  <SelectItem value="Unlimited">Unlimited</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="notes">Catatan Tambahan</Label>
+              <Textarea
+                id="notes"
+                placeholder="Tambahkan catatan (opsional)"
+                value={formData.notes}
+                onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
+                rows={3}
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+              disabled={submitting}
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Mendaftar...
+                </>
+              ) : (
+                'Daftar Sekarang'
+              )}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </section>
+  )
+}
