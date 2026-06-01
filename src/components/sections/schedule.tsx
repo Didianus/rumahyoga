@@ -40,7 +40,9 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
       .catch(() => setLoading(false))
   }, [])
 
-  const filteredSchedules = schedules.filter((s) => s.dayOfWeek === activeDay)
+  const filteredSchedules = schedules
+    .filter((s) => s.dayOfWeek === activeDay)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
 
   return (
     <section id="jadwal" className="py-20 lg:py-28 bg-muted/30">
@@ -90,11 +92,11 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
               ))}
             </div>
           ) : filteredSchedules.length === 0 ? (
-            <motion.div variants={fadeInUp} className="text-center py-12">
+            <div className="text-center py-12">
               <p className="text-muted-foreground text-lg">
                 Tidak ada kelas pada hari {activeDay}
               </p>
-            </motion.div>
+            </div>
           ) : (
             <div className="grid gap-4">
               {filteredSchedules.map((schedule, index) => {
@@ -104,9 +106,10 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
                 return (
                   <motion.div
                     key={schedule.id}
-                    variants={fadeInUp}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
                     whileHover={{ scale: 1.01 }}
-                    transition={{ duration: 0.2 }}
                   >
                     <Card
                       className={`border-l-4 ${getProgramBorderAccent(schedule.program.name)} shadow-sm hover:shadow-md transition-shadow`}
