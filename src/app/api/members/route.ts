@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { fullName, email, phone, address, gender, dateOfBirth, membershipPlan, notes } = body
+    const { fullName, email, phone, address, gender, dateOfBirth, membershipPlan, notes, paymentMethod } = body
 
     // Validate required fields
     if (!fullName || !email || !phone || !address || !gender || !dateOfBirth || !membershipPlan) {
@@ -86,6 +86,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Get plan price for receipt
+    const plan = await db.membershipPlan.findFirst({
+      where: { name: membershipPlan },
+    })
+
     const member = await db.member.create({
       data: {
         fullName,
@@ -96,11 +101,13 @@ export async function POST(request: NextRequest) {
         dateOfBirth,
         membershipPlan,
         notes: notes || null,
-        status: 'active',
+        status: 'pending',
+        paymentStatus: 'unpaid',
+        paymentMethod: paymentMethod || null,
       },
     })
 
-    return NextResponse.json(member, { status: 201 })
+    return NextResponse.json({ ...member, planPrice: plan?.price || 0, planDuration: plan?.duration || '' }, { status: 201 })
   } catch (error) {
     console.error('Error creating member:', error)
     return NextResponse.json(

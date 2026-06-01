@@ -340,6 +340,9 @@ async function main() {
       membershipPlan: 'Premium',
       notes: 'Alumni kelas Hatha Yoga',
       status: 'active',
+      paymentStatus: 'paid',
+      paymentMethod: 'BCA',
+      confirmedAt: new Date().toISOString(),
     },
     {
       fullName: 'Andi Wijaya',
@@ -351,6 +354,9 @@ async function main() {
       membershipPlan: 'Unlimited',
       notes: 'Tertarik dengan Power Yoga',
       status: 'active',
+      paymentStatus: 'paid',
+      paymentMethod: 'GoPay',
+      confirmedAt: new Date().toISOString(),
     },
     {
       fullName: 'Rina Wati',
@@ -360,7 +366,9 @@ async function main() {
       gender: 'Perempuan',
       dateOfBirth: '1995-03-10',
       membershipPlan: 'Basic',
-      status: 'active',
+      status: 'pending',
+      paymentStatus: 'unpaid',
+      paymentMethod: 'BNI',
     },
     {
       fullName: 'Bayu Pratama',
@@ -372,6 +380,9 @@ async function main() {
       membershipPlan: 'Premium',
       notes: 'Ingin fokus pada meditasi',
       status: 'active',
+      paymentStatus: 'paid',
+      paymentMethod: 'Mandiri',
+      confirmedAt: new Date().toISOString(),
     },
     {
       fullName: 'Yuni Astuti',
@@ -382,6 +393,21 @@ async function main() {
       dateOfBirth: '1992-07-18',
       membershipPlan: 'Basic',
       status: 'expired',
+      paymentStatus: 'paid',
+      paymentMethod: 'OVO',
+    },
+    {
+      fullName: 'Dewi Sartika',
+      email: 'dewi.sartika@email.com',
+      phone: '085678901234',
+      address: 'Jl. Kebon Sirih No. 20, Jakarta Pusat',
+      gender: 'Perempuan',
+      dateOfBirth: '1993-04-25',
+      membershipPlan: 'Unlimited',
+      notes: 'Sudah pernah berlatih yoga sebelumnya',
+      status: 'pending',
+      paymentStatus: 'unpaid',
+      paymentMethod: 'DANA',
     },
   ];
 

@@ -30,10 +30,10 @@ export async function PUT(
 
     // Validate status if provided
     if (body.status) {
-      const validStatuses = ['active', 'inactive', 'expired']
+      const validStatuses = ['pending', 'active', 'inactive', 'expired']
       if (!validStatuses.includes(body.status)) {
         return NextResponse.json(
-          { error: 'Invalid status. Must be active, inactive, or expired' },
+          { error: 'Invalid status. Must be pending, active, inactive, or expired' },
           { status: 400 }
         )
       }
@@ -50,6 +50,11 @@ export async function PUT(
       }
     }
 
+    // If admin confirms member (status: active + paymentStatus: paid), set confirmedAt
+    const confirmedAt = (body.status === 'active' && body.paymentStatus === 'paid' && existing.paymentStatus !== 'paid')
+      ? new Date().toISOString()
+      : body.confirmedAt !== undefined ? body.confirmedAt : undefined
+
     const member = await db.member.update({
       where: { id },
       data: {
@@ -62,6 +67,9 @@ export async function PUT(
         ...(body.membershipPlan !== undefined && { membershipPlan: body.membershipPlan }),
         ...(body.notes !== undefined && { notes: body.notes }),
         ...(body.status !== undefined && { status: body.status }),
+        ...(body.paymentStatus !== undefined && { paymentStatus: body.paymentStatus }),
+        ...(body.paymentMethod !== undefined && { paymentMethod: body.paymentMethod }),
+        ...(confirmedAt !== undefined && { confirmedAt }),
       },
     })
 

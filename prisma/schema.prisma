@@ -17,7 +17,10 @@ model Member {
   dateOfBirth     String
   membershipPlan  String   // Basic, Premium, Unlimited
   notes           String?
-  status          String   @default("active") // active, inactive, expired
+  status          String   @default("pending") // pending, active, inactive, expired
+  paymentStatus   String   @default("unpaid") // unpaid, paid
+  paymentMethod   String?  // BCA, BNI, Mandiri, GoPay, OVO, DANA, ShopeePay
+  confirmedAt     String?  // date when admin confirmed
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   bookings        Booking[]
