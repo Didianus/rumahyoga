@@ -43,3 +43,59 @@ export function getProgramBorderAccent(name: string): string {
   if (lower.includes('meditasi') || lower.includes('meditation')) return 'border-l-amber-500'
   return 'border-l-gray-500'
 }
+
+// Capacity level types and helpers
+export type CapacityLevel = 'safe' | 'warning' | 'danger' | 'full'
+
+export function getCapacityLevel(currentBooked: number, maxCapacity: number): CapacityLevel {
+  if (currentBooked >= maxCapacity) return 'full'
+  const ratio = currentBooked / maxCapacity
+  if (ratio >= 0.87) return 'danger'    // 87%+ → hampir penuh (26-29 of 30)
+  if (ratio >= 0.67) return 'warning'   // 67%+ → standar/warning (20-25 of 30)
+  return 'safe'                         // <67% → aman (0-19 of 30)
+}
+
+export function getCapacityLabel(level: CapacityLevel): string {
+  switch (level) {
+    case 'safe': return 'Tersedia'
+    case 'warning': return 'Hampir Penuh'
+    case 'danger': return 'Segera Penuh'
+    case 'full': return 'Kelas Penuh'
+  }
+}
+
+export function getCapacityDotColor(level: CapacityLevel): string {
+  switch (level) {
+    case 'safe': return 'bg-emerald-500'
+    case 'warning': return 'bg-yellow-500'
+    case 'danger': return 'bg-red-500'
+    case 'full': return 'bg-red-700'
+  }
+}
+
+export function getCapacityBadgeClass(level: CapacityLevel): string {
+  switch (level) {
+    case 'safe': return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+    case 'warning': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300'
+    case 'danger': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+    case 'full': return 'bg-red-200 text-red-800 dark:bg-red-900/50 dark:text-red-200'
+  }
+}
+
+export function getCapacityBarColor(level: CapacityLevel): string {
+  switch (level) {
+    case 'safe': return 'bg-emerald-500'
+    case 'warning': return 'bg-yellow-500'
+    case 'danger': return 'bg-red-500'
+    case 'full': return 'bg-red-700'
+  }
+}
+
+export function getCapacityTextColor(level: CapacityLevel): string {
+  switch (level) {
+    case 'safe': return 'text-emerald-600 dark:text-emerald-400'
+    case 'warning': return 'text-yellow-600 dark:text-yellow-400'
+    case 'danger': return 'text-red-600 dark:text-red-400'
+    case 'full': return 'text-red-700 dark:text-red-300'
+  }
+}

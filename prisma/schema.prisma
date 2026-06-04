@@ -62,7 +62,7 @@ model Schedule {
   endTime       String
   programId     String
   instructorId  String
-  maxCapacity   Int      @default(20)
+  maxCapacity   Int      @default(30)
   currentBooked Int      @default(0)
   room          String
   createdAt     DateTime @default(now())

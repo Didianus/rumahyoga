@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
         endTime,
         programId,
         instructorId,
-        maxCapacity: maxCapacity || 20,
+        maxCapacity: maxCapacity || 30,
         currentBooked: 0,
         room,
       },

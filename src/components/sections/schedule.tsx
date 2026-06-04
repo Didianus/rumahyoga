@@ -5,8 +5,18 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Clock, User, MapPin, Users, CalendarPlus } from 'lucide-react'
-import { DAYS_OF_WEEK, getProgramColor, getProgramBorderAccent } from '@/lib/utils-rumah-yoga'
+import { Clock, User, MapPin, Users, CalendarPlus, AlertTriangle } from 'lucide-react'
+import {
+  DAYS_OF_WEEK,
+  getProgramColor,
+  getProgramBorderAccent,
+  getCapacityLevel,
+  getCapacityLabel,
+  getCapacityDotColor,
+  getCapacityBadgeClass,
+  getCapacityBarColor,
+  getCapacityTextColor,
+} from '@/lib/utils-rumah-yoga'
 
 interface ScheduleItem {
   id: string
@@ -57,6 +67,25 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
             Pilih hari dan lihat jadwal kelas yang tersedia untuk Anda
           </p>
+          {/* Capacity Legend */}
+          <div className="flex items-center justify-center gap-5 mt-4 text-sm">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="text-muted-foreground">Tersedia</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-yellow-500" />
+              <span className="text-muted-foreground">Hampir Penuh</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+              <span className="text-muted-foreground">Segera Penuh</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-700" />
+              <span className="text-muted-foreground">Kelas Penuh</span>
+            </span>
+          </div>
         </div>
 
         {/* Day Tabs */}
@@ -94,12 +123,13 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
           <div key={activeDay} className="grid gap-4">
             {filteredSchedules.map((schedule) => {
               const available = schedule.maxCapacity - schedule.currentBooked
-              const isFull = available <= 0
+              const capacityLevel = getCapacityLevel(schedule.currentBooked, schedule.maxCapacity)
+              const capacityPercent = Math.min((schedule.currentBooked / schedule.maxCapacity) * 100, 100)
 
               return (
                 <Card
                   key={schedule.id}
-                  className={`border-l-4 ${getProgramBorderAccent(schedule.program.name)} shadow-sm hover:shadow-md transition-all duration-300`}
+                  className={`border-l-4 ${getProgramBorderAccent(schedule.program.name)} shadow-sm hover:shadow-md transition-all duration-300 ${capacityLevel === 'full' ? 'opacity-80' : ''}`}
                 >
                   <CardContent className="p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -113,6 +143,13 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
                             className={getProgramColor(schedule.program.name)}
                           >
                             {schedule.program.icon} {schedule.program.name.split(' ')[0]}
+                          </Badge>
+                          {/* Capacity Status Badge */}
+                          <Badge
+                            className={`${getCapacityBadgeClass(capacityLevel)} text-xs font-medium flex items-center gap-1`}
+                          >
+                            <span className={`h-2 w-2 rounded-full ${getCapacityDotColor(capacityLevel)}`} />
+                            {getCapacityLabel(capacityLevel)}
                           </Badge>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -133,29 +170,52 @@ export function Schedule({ onScrollTo }: ScheduleProps) {
 
                       {/* Right - Capacity & Action */}
                       <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <div className="flex items-center gap-1.5 text-sm">
+                        <div className="text-right min-w-[120px]">
+                          <div className="flex items-center gap-1.5 text-sm mb-1">
                             <Users className="h-4 w-4 text-muted-foreground" />
-                            <span className={isFull ? 'text-red-500 font-medium' : 'text-foreground font-medium'}>
+                            <span className={`font-semibold ${getCapacityTextColor(capacityLevel)}`}>
                               {schedule.currentBooked}/{schedule.maxCapacity}
                             </span>
                           </div>
-                          <p className={`text-xs ${isFull ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                            {isFull ? 'Kelas Penuh' : `${available} tempat tersedia`}
+                          {/* Capacity Progress Bar */}
+                          <div className="w-full h-2 rounded-full bg-muted overflow-hidden mb-1">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${getCapacityBarColor(capacityLevel)}`}
+                              style={{ width: `${capacityPercent}%` }}
+                            />
+                          </div>
+                          <p className={`text-xs ${getCapacityTextColor(capacityLevel)}`}>
+                            {capacityLevel === 'full'
+                              ? 'Maaf, sudah penuh'
+                              : `${available} tempat tersedia`
+                            }
                           </p>
                         </div>
                         <Button
                           size="sm"
-                          disabled={isFull}
+                          disabled={capacityLevel === 'full'}
                           onClick={() => onScrollTo('booking')}
                           className={
-                            isFull
-                              ? 'bg-gray-300 text-gray-500'
-                              : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                            capacityLevel === 'full'
+                              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                              : capacityLevel === 'danger'
+                                ? 'bg-red-500 hover:bg-red-600 text-white'
+                                : capacityLevel === 'warning'
+                                  ? 'bg-yellow-500 hover:bg-yellow-600 text-white'
+                                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                           }
                         >
-                          <CalendarPlus className="h-4 w-4 mr-1" />
-                          Booking
+                          {capacityLevel === 'full' ? (
+                            <>
+                              <AlertTriangle className="h-4 w-4 mr-1" />
+                              Penuh
+                            </>
+                          ) : (
+                            <>
+                              <CalendarPlus className="h-4 w-4 mr-1" />
+                              Booking
+                            </>
+                          )}
                         </Button>
                       </div>
                     </div>

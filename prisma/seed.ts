@@ -7,6 +7,8 @@ async function main() {
   console.log('🌱 Seeding database...');
 
   // Clean existing data
+  await prisma.notification.deleteMany();
+  await prisma.order.deleteMany();
   await prisma.booking.deleteMany();
   await prisma.schedule.deleteMany();
   await prisma.testimonial.deleteMany();
@@ -176,31 +178,31 @@ async function main() {
     },
   });
 
-  // Schedules
+  // Schedules (maxCapacity: 30 for all classes)
   const scheduleData = [
-    { dayOfWeek: 'Senin', startTime: '06:00', endTime: '07:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Senin', startTime: '09:00', endTime: '10:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Senin', startTime: '17:00', endTime: '18:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Senin', startTime: '19:00', endTime: '20:00', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 25, room: 'Studio Zen' },
-    { dayOfWeek: 'Selasa', startTime: '07:00', endTime: '08:00', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Selasa', startTime: '09:00', endTime: '10:30', programId: yinYoga.id, instructorId: instructor1.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Selasa', startTime: '17:30', endTime: '18:30', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Selasa', startTime: '19:00', endTime: '20:00', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 25, room: 'Studio Zen' },
-    { dayOfWeek: 'Rabu', startTime: '06:00', endTime: '07:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Rabu', startTime: '09:00', endTime: '10:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Rabu', startTime: '17:00', endTime: '18:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Rabu', startTime: '19:00', endTime: '20:00', programId: yinYoga.id, instructorId: instructor3.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Kamis', startTime: '06:00', endTime: '07:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Kamis', startTime: '09:00', endTime: '10:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Kamis', startTime: '17:00', endTime: '18:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Kamis', startTime: '19:00', endTime: '19:45', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 25, room: 'Studio Zen' },
-    { dayOfWeek: 'Jumat', startTime: '07:00', endTime: '08:00', programId: yinYoga.id, instructorId: instructor3.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Jumat', startTime: '09:00', endTime: '10:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Jumat', startTime: '16:00', endTime: '17:00', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Sabtu', startTime: '08:00', endTime: '09:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 20, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Sabtu', startTime: '09:30', endTime: '11:00', programId: yinYoga.id, instructorId: instructor3.id, maxCapacity: 20, room: 'Studio Lotus' },
-    { dayOfWeek: 'Sabtu', startTime: '14:00', endTime: '15:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 15, room: 'Studio Bamboo' },
-    { dayOfWeek: 'Minggu', startTime: '08:00', endTime: '09:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 25, room: 'Studio Lotus' },
+    { dayOfWeek: 'Senin', startTime: '06:00', endTime: '07:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Senin', startTime: '09:00', endTime: '10:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Senin', startTime: '17:00', endTime: '18:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Senin', startTime: '19:00', endTime: '20:00', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Zen' },
+    { dayOfWeek: 'Selasa', startTime: '07:00', endTime: '08:00', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Selasa', startTime: '09:00', endTime: '10:30', programId: yinYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Selasa', startTime: '17:30', endTime: '18:30', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Selasa', startTime: '19:00', endTime: '20:00', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Zen' },
+    { dayOfWeek: 'Rabu', startTime: '06:00', endTime: '07:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Rabu', startTime: '09:00', endTime: '10:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Rabu', startTime: '17:00', endTime: '18:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Rabu', startTime: '19:00', endTime: '20:00', programId: yinYoga.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Kamis', startTime: '06:00', endTime: '07:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Kamis', startTime: '09:00', endTime: '10:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Kamis', startTime: '17:00', endTime: '18:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Kamis', startTime: '19:00', endTime: '19:45', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Zen' },
+    { dayOfWeek: 'Jumat', startTime: '07:00', endTime: '08:00', programId: yinYoga.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Jumat', startTime: '09:00', endTime: '10:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Jumat', startTime: '16:00', endTime: '17:00', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Sabtu', startTime: '08:00', endTime: '09:15', programId: vinyasaYoga.id, instructorId: instructor2.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Sabtu', startTime: '09:30', endTime: '11:00', programId: yinYoga.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Lotus' },
+    { dayOfWeek: 'Sabtu', startTime: '14:00', endTime: '15:00', programId: powerYoga.id, instructorId: instructor4.id, maxCapacity: 30, room: 'Studio Bamboo' },
+    { dayOfWeek: 'Minggu', startTime: '08:00', endTime: '09:00', programId: hathaYoga.id, instructorId: instructor1.id, maxCapacity: 30, room: 'Studio Lotus' },
     { dayOfWeek: 'Minggu', startTime: '09:30', endTime: '10:30', programId: meditationClass.id, instructorId: instructor3.id, maxCapacity: 30, room: 'Studio Zen' },
   ];
 
@@ -415,37 +417,72 @@ async function main() {
     await prisma.member.create({ data: member });
   }
 
-  // Sample Bookings
-  const bookingData = [
-    {
+  // Sample Bookings - create a few using existing member emails, then update currentBooked directly
+  // to demonstrate different capacity levels without creating hundreds of records
+
+  // Get schedule IDs for demo
+  const seninHatha = (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Senin', program: { name: 'Hatha Yoga' } } }))!;
+  const seninVinyasa = (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Senin', program: { name: 'Vinyasa Yoga' } } }))!;
+  const seninPower = (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Senin', program: { name: 'Power Yoga' } } }))!;
+  const seninMeditation = (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Senin', program: { name: 'Meditation Class' } } }))!;
+  const selasaVinyasa = (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Selasa', program: { name: 'Vinyasa Yoga' } } }))!;
+  const selasaMeditation = (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Selasa', program: { name: 'Meditation Class' } } }))!;
+
+  // Create a few real bookings with existing member emails
+  await prisma.booking.create({
+    data: {
       memberName: 'Siti Nurhaliza',
       memberEmail: 'siti.nurhaliza@email.com',
       memberPhone: '081234567890',
-      scheduleId: (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Senin', program: { name: 'Hatha Yoga' } } }))!.id,
+      scheduleId: seninHatha.id,
       classDate: '2025-03-03',
       status: 'confirmed',
     },
-    {
+  });
+  await prisma.booking.create({
+    data: {
       memberName: 'Andi Wijaya',
       memberEmail: 'andi.wijaya@email.com',
       memberPhone: '081345678901',
-      scheduleId: (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Senin', program: { name: 'Power Yoga' } } }))!.id,
+      scheduleId: seninPower.id,
       classDate: '2025-03-03',
       status: 'confirmed',
     },
-    {
+  });
+  await prisma.booking.create({
+    data: {
       memberName: 'Rina Wati',
       memberEmail: 'rina.wati@email.com',
       memberPhone: '082456789012',
-      scheduleId: (await prisma.schedule.findFirst({ where: { dayOfWeek: 'Selasa', program: { name: 'Vinyasa Yoga' } } }))!.id,
+      scheduleId: selasaVinyasa.id,
       classDate: '2025-03-04',
       status: 'completed',
     },
-  ];
+  });
 
-  for (const booking of bookingData) {
-    await prisma.booking.create({ data: booking });
-  }
+  // Update currentBooked on schedules to demonstrate capacity levels:
+  // 🟢 Green (Tersedia): < 67% (0-19 of 30)
+  // 🟡 Yellow (Hampir Penuh): 67-86% (20-25 of 30)
+  // 🔴 Red (Segera Penuh): 87%+ (26-29 of 30)
+  // ⛔ Full (Kelas Penuh): 30/30
+
+  // Senin Hatha: 22/30 → Yellow (Hampir Penuh)
+  await prisma.schedule.update({ where: { id: seninHatha.id }, data: { currentBooked: 22 } });
+
+  // Senin Vinyasa: 27/30 → Red (Segera Penuh)
+  await prisma.schedule.update({ where: { id: seninVinyasa.id }, data: { currentBooked: 27 } });
+
+  // Senin Power: 30/30 → Full (Kelas Penuh)
+  await prisma.schedule.update({ where: { id: seninPower.id }, data: { currentBooked: 30 } });
+
+  // Senin Meditation: 12/30 → Green (Tersedia)
+  await prisma.schedule.update({ where: { id: seninMeditation.id }, data: { currentBooked: 12 } });
+
+  // Selasa Vinyasa: 25/30 → Yellow (Hampir Penuh)
+  await prisma.schedule.update({ where: { id: selasaVinyasa.id }, data: { currentBooked: 25 } });
+
+  // Selasa Meditation: 8/30 → Green (Tersedia)
+  await prisma.schedule.update({ where: { id: selasaMeditation.id }, data: { currentBooked: 8 } });
 
   console.log('✅ Database seeded successfully!');
 }

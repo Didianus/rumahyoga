@@ -41,7 +41,7 @@ import {
 } from '@/components/ui/select'
 import { Plus, Pencil, Trash2, Search } from 'lucide-react'
 import { toast } from 'sonner'
-import { DAYS_OF_WEEK } from '@/lib/utils-rumah-yoga'
+import { DAYS_OF_WEEK, getCapacityLevel, getCapacityDotColor, getCapacityTextColor, getCapacityLabel } from '@/lib/utils-rumah-yoga'
 
 interface Schedule {
   id: string
@@ -68,7 +68,7 @@ const emptyForm = {
   endTime: '09:00',
   programId: '',
   instructorId: '',
-  maxCapacity: 20,
+  maxCapacity: 30,
   room: '',
 }
 
@@ -260,9 +260,15 @@ export function AdminSchedules() {
                       <TableCell className="text-sm">{schedule.instructor?.name || '-'}</TableCell>
                       <TableCell className="text-sm">{schedule.room}</TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={schedule.currentBooked >= schedule.maxCapacity ? 'border-red-300 text-red-600' : ''}>
-                          {schedule.currentBooked}/{schedule.maxCapacity}
-                        </Badge>
+                        <div className="flex items-center gap-2">
+                          <span className={`h-2 w-2 rounded-full ${getCapacityDotColor(getCapacityLevel(schedule.currentBooked, schedule.maxCapacity))}`} />
+                          <Badge variant="outline" className={schedule.currentBooked >= schedule.maxCapacity ? 'border-red-300 text-red-600' : ''}>
+                            {schedule.currentBooked}/{schedule.maxCapacity}
+                          </Badge>
+                          <span className={`text-xs ${getCapacityTextColor(getCapacityLevel(schedule.currentBooked, schedule.maxCapacity))}`}>
+                            {getCapacityLabel(getCapacityLevel(schedule.currentBooked, schedule.maxCapacity))}
+                          </span>
+                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
@@ -350,7 +356,7 @@ export function AdminSchedules() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="maxCapacity">Kapasitas Maksimal</Label>
-              <Input id="maxCapacity" type="number" min={1} value={form.maxCapacity} onChange={(e) => setForm({ ...form, maxCapacity: parseInt(e.target.value) || 20 })} />
+              <Input id="maxCapacity" type="number" min={1} value={form.maxCapacity} onChange={(e) => setForm({ ...form, maxCapacity: parseInt(e.target.value) || 30 })} />
             </div>
           </div>
           <DialogFooter>

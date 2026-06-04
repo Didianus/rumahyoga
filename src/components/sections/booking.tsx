@@ -7,8 +7,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CalendarPlus, Loader2, CheckCircle2 } from 'lucide-react'
+import { CalendarPlus, Loader2, CheckCircle2, AlertTriangle, Users } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  getCapacityLevel,
+  getCapacityLabel,
+  getCapacityDotColor,
+  getCapacityBarColor,
+  getCapacityTextColor,
+} from '@/lib/utils-rumah-yoga'
 
 interface ScheduleItem {
   id: string
@@ -47,8 +54,24 @@ export function Booking() {
       .catch(() => setLoading(false))
   }, [])
 
+  // Get the selected schedule for capacity display
+  const selectedSchedule = schedules.find((s) => s.id === formData.scheduleId)
+  const selectedCapacity = selectedSchedule
+    ? getCapacityLevel(selectedSchedule.currentBooked, selectedSchedule.maxCapacity)
+    : null
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Check if selected class is full
+    if (selectedSchedule) {
+      const available = selectedSchedule.maxCapacity - selectedSchedule.currentBooked
+      if (available <= 0) {
+        toast.error('Maaf, kelas ini sudah penuh! Silakan pilih kelas atau jadwal lain.')
+        return
+      }
+    }
+
     if (!formData.memberName || !formData.memberEmail || !formData.memberPhone || !formData.scheduleId || !formData.classDate) {
       toast.error('Mohon lengkapi semua field yang wajib diisi')
       return
@@ -64,7 +87,13 @@ export function Booking() {
       const data = await res.json()
 
       if (!res.ok) {
-        throw new Error(data.error || 'Gagal melakukan booking')
+        // Handle specific capacity full error
+        if (res.status === 409 && data.error?.includes('fully booked')) {
+          toast.error('Maaf, kelas ini sudah penuh! Silakan pilih jadwal lain.')
+        } else {
+          throw new Error(data.error || 'Gagal melakukan booking')
+        }
+        return
       }
 
       toast.success('Booking berhasil! Selamat menikmati kelas yoga Anda 🧘')
@@ -174,19 +203,83 @@ export function Booking() {
                       <SelectContent>
                         {schedules.map((s) => {
                           const available = s.maxCapacity - s.currentBooked
+                          const level = getCapacityLevel(s.currentBooked, s.maxCapacity)
                           return (
                             <SelectItem
                               key={s.id}
                               value={s.id}
                               disabled={available <= 0}
                             >
-                              {s.program.name} — {s.dayOfWeek}, {s.startTime}-{s.endTime} ({s.instructor.name}) {available <= 0 ? '[Penuh]' : `(${available} tempat)`}
+                              <span className="flex items-center gap-2">
+                                <span className={`h-2 w-2 rounded-full ${getCapacityDotColor(level)}`} />
+                                <span>
+                                  {s.program.name} — {s.dayOfWeek}, {s.startTime}-{s.endTime} ({s.instructor.name})
+                                </span>
+                                <span className={`text-xs ${available <= 0 ? 'text-red-500 font-medium' : getCapacityTextColor(level)}`}>
+                                  {available <= 0 ? '[Penuh]' : `(${available}/${s.maxCapacity})`}
+                                </span>
+                              </span>
                             </SelectItem>
                           )
                         })}
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {/* Capacity Info for Selected Class */}
+                  {selectedSchedule && (
+                    <div className={`rounded-lg border p-3 transition-all ${
+                      selectedCapacity === 'full'
+                        ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                        : selectedCapacity === 'danger'
+                          ? 'bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800'
+                          : selectedCapacity === 'warning'
+                            ? 'bg-yellow-50 border-yellow-200 dark:bg-yellow-950/20 dark:border-yellow-800'
+                            : 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-800'
+                    }`}>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <Users className={`h-4 w-4 ${getCapacityTextColor(selectedCapacity!)}`} />
+                          <span className={`text-sm font-medium ${getCapacityTextColor(selectedCapacity!)}`}>
+                            {selectedSchedule.program.name}
+                          </span>
+                        </div>
+                        <span className={`text-sm font-semibold ${getCapacityTextColor(selectedCapacity!)}`}>
+                          {selectedSchedule.currentBooked}/{selectedSchedule.maxCapacity} peserta
+                        </span>
+                      </div>
+                      {/* Capacity bar */}
+                      <div className="w-full h-2.5 rounded-full bg-white/50 dark:bg-gray-800/50 overflow-hidden mb-1.5">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${getCapacityBarColor(selectedCapacity!)}`}
+                          style={{ width: `${Math.min((selectedSchedule.currentBooked / selectedSchedule.maxCapacity) * 100, 100)}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${getCapacityDotColor(selectedCapacity!)}`} />
+                          <span className={`text-xs font-medium ${getCapacityTextColor(selectedCapacity!)}`}>
+                            {getCapacityLabel(selectedCapacity!)}
+                          </span>
+                        </div>
+                        <span className={`text-xs ${getCapacityTextColor(selectedCapacity!)}`}>
+                          {selectedCapacity === 'full'
+                            ? 'Maaf, sudah penuh'
+                            : `${selectedSchedule.maxCapacity - selectedSchedule.currentBooked} tempat tersedia`
+                          }
+                        </span>
+                      </div>
+                      {/* Full class warning */}
+                      {selectedCapacity === 'full' && (
+                        <div className="flex items-center gap-2 mt-2 pt-2 border-t border-red-200 dark:border-red-800">
+                          <AlertTriangle className="h-4 w-4 text-red-500" />
+                          <span className="text-xs text-red-600 dark:text-red-400 font-medium">
+                            Maaf, kelas ini sudah penuh! Silakan pilih jadwal lain.
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="space-y-2">
                     <Label htmlFor="classDate">Tanggal Kelas *</Label>
@@ -213,9 +306,14 @@ export function Booking() {
                   <Button
                     type="submit"
                     className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
-                    disabled={submitting}
+                    disabled={submitting || selectedCapacity === 'full'}
                   >
-                    {submitting ? (
+                    {selectedCapacity === 'full' ? (
+                      <>
+                        <AlertTriangle className="h-4 w-4 mr-2" />
+                        Kelas Sudah Penuh
+                      </>
+                    ) : submitting ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                         Memproses...
