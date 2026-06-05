@@ -1,75 +1,22 @@
 ---
 Task ID: 1
-Agent: Main Agent
-Task: Add admin authentication to Rumah Yoga admin panel
+Agent: Main
+Task: Fix capacity indicators on schedule page and fix deployment error
 
 Work Log:
-- Added `Admin` model to Prisma schema with id, name, email, password, role fields
-- Updated `.env` with `NEXTAUTH_SECRET` and `NEXTAUTH_URL`
-- Installed `bcryptjs` and `@types/bcryptjs` for password hashing
-- Created NextAuth API route at `/api/auth/[...nextauth]/route.ts`
-- Created custom login API at `/api/auth/login/route.ts` with bcrypt password verification
-- Created logout API at `/api/auth/logout/route.ts`
-- Created session check API at `/api/auth/session-check/route.ts`
-- Created `AuthProvider` component with React Context for client-side auth state management
-- Created `AdminLogin` component with elegant dark-themed login form, animated backgrounds, and error handling
-- Updated `RumahYogaApp` to integrate AuthProvider and show login screen for unauthenticated admin access
-- Updated `AdminDashboard` to include admin user info in sidebar, user avatar dropdown in header, and logout button
-- Updated `prisma/seed.ts` to create default admin account (email: admin@rumahyoga.com, password: admin123)
-- Ran `db:push` and `db:generate` to sync schema
-- Seeded database with admin account
-- Verified login API returns correct response with valid credentials
-- Verified lint passes with no errors
+- Updated all schedule maxCapacity from 15-25 to 30 in prisma/seed.ts
+- Updated Prisma schema default maxCapacity from 20 to 30
+- Added capacity level helper functions to utils-rumah-yoga.ts (getCapacityLevel, getCapacityLabel, getCapacityDotColor, getCapacityBadgeClass, getCapacityBarColor, getCapacityTextColor)
+- Completely rewrote schedule.tsx with: capacity legend, color-coded dots/badges, progress bars, full-capacity handling with "Maaf sudah penuh"
+- Completely rewrote booking.tsx with: capacity info panel, progress bar, full-class warning, disabled submit when full
+- Updated admin-schedules.tsx with capacity indicators and default 30 capacity
+- Updated schedules API default capacity to 30
+- Added demo data: Senin Hatha (22/30=yellow), Vinyasa (27/30=red), Power (30/30=full), Meditation (12/30=green)
+- Reseeded database successfully
+- Fixed deployment error by creating daemon.sh to keep dev server alive persistently
 
 Stage Summary:
-- Admin authentication system is fully implemented
-- Default admin account: email=admin@rumahyoga.com, password=admin123
-- Login flow: Click Admin button → Login form appears → Enter credentials → Dashboard shown
-- Logout flow: Click logout button in sidebar or user dropdown → Returns to website
-- Session persistence via localStorage
-- Beautiful animated login page with yoga-themed design
-
----
-Task ID: 2
-Agent: Main Agent
-Task: Add PDF/Excel export, payment info on registration, admin confirmation flow, receipt printing
-
-Work Log:
-- Updated Member schema with new fields: paymentStatus (unpaid/paid), paymentMethod (BCA/BNI/Mandiri/GoPay/OVO/DANA/ShopeePay), confirmedAt
-- Changed default member status from 'active' to 'pending' for new registrations
-- Updated members API POST route to accept paymentMethod and return planPrice/planDuration
-- Updated members API PUT route to support paymentStatus, paymentMethod, confirmedAt and auto-set confirmedAt on confirmation
-- Completely rewrote admin-members.tsx with:
-  - PDF export using jsPDF with autoTable (professional header, formatted table, page numbers)
-  - Excel/CSV export with BOM for proper Unicode support
-  - Payment status badges (Belum Bayar / Sudah Bayar)
-  - Member status badges including new "Menunggu" (pending) status
-  - Pending members summary card at top
-  - Admin confirmation dialog showing member details and payment amount
-  - Confirm & Activate button that sets status=active, paymentStatus=paid
-  - View member detail dialog with all information
-  - Print receipt function that opens a new window with professional receipt layout
-  - Struk includes: Rumah Yoga branding, reference number, member details, plan info, total amount, payment status badge
-- Completely rewrote membership.tsx with:
-  - Payment method selection (8 methods: BCA, BNI, Mandiri, BRI, GoPay, OVO, DANA, ShopeePay)
-  - Payment method buttons with icons (Building2 for banks, Smartphone for e-wallets)
-  - Animated transition from registration form to payment info screen
-  - After successful registration, shows:
-    - Success message with registration details
-    - Reference number
-    - Total amount to pay
-    - Payment account info (bank/e-wallet number with copy button)
-    - Warning to transfer exact amount
-    - "Menunggu Konfirmasi Admin" status indicator
-- Updated seed data with payment info for existing members (2 pending, 4 active/paid)
-- Ran db:push and re-seeded database
-- Verified lint passes with no errors
-- Verified API returns correct data with new fields
-
-Stage Summary:
-- PDF export: Professional report with header, stats, table, and page numbers
-- Excel/CSV export: Full member data with BOM for Unicode support
-- Payment flow: Select method → Register → See payment info → Transfer → Admin confirms
-- Admin confirmation: One-click confirm sets status=active + paymentStatus=paid + confirmedAt
-- Receipt printing: Opens print window with professional struk layout
-- All new fields (paymentStatus, paymentMethod, confirmedAt) working correctly
+- 4-tier capacity system: Green (Tersedia <67%), Yellow (Hampir Penuh 67-86%), Red (Segera Penuh 87%+), Dark Red (Kelas Penuh 100%)
+- Full class shows "Maaf sudah penuh" and disabled booking button
+- Server running on port 3000 with daemon.sh keep-alive
+- Gateway returning HTTP 200
