@@ -1,176 +1,268 @@
 generator client {
-  provider = "prisma-client-js"
+provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+provider = "postgresql"
+url      = env("DATABASE_URL")
 }
 
 model Member {
-  id              String   @id @default(cuid())
-  fullName        String
-  email           String   @unique
-  phone           String
-  address         String
-  gender          String   // Laki-laki, Perempuan
-  dateOfBirth     String
-  membershipPlan  String   // Basic, Premium, Unlimited
-  notes           String?
-  status          String   @default("pending") // pending, active, inactive, expired
-  paymentStatus   String   @default("unpaid") // unpaid, paid
-  paymentMethod   String?  // BCA, BNI, Mandiri, GoPay, OVO, DANA, ShopeePay
-  confirmedAt     String?  // date when admin confirmed
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  bookings        Booking[]
+id              String   @id @default(cuid())
+fullName        String
+email           String   @unique
+phone           String
+address         String   @db.Text
+gender          String
+dateOfBirth     String
+
+membershipPlan  String
+
+notes           String?  @db.Text
+
+status          String   @default("pending")
+paymentStatus   String   @default("unpaid")
+paymentMethod   String?
+
+confirmedAt     String?
+
+createdAt       DateTime @default(now())
+updatedAt       DateTime @updatedAt
+
+bookings        Booking[]
 }
 
 model Instructor {
-  id          String   @id @default(cuid())
-  name        String
-  specialty   String
-  bio         String
-  image       String
-  experience  Int      // years
-  certifications String?
-  rating      Float    @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  schedules   Schedule[]
+id               String   @id @default(cuid())
+
+name             String
+specialty        String
+
+bio              String   @db.Text
+
+image            String
+
+experience       Int
+
+certifications   String?  @db.Text
+
+rating           Float    @default(0)
+
+createdAt        DateTime @default(now())
+updatedAt        DateTime @updatedAt
+
+schedules        Schedule[]
 }
 
 model Program {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  description String
-  benefits    String   // comma-separated
-  duration    String
-  level       String   // Beginner, Intermediate, Advanced, All Levels
-  image       String
-  icon        String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  schedules   Schedule[]
+id          String   @id @default(cuid())
+
+name        String
+slug        String   @unique
+
+description String   @db.Text
+
+benefits    String   @db.Text
+
+duration    String
+level       String
+
+image       String
+icon        String
+
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
+
+schedules   Schedule[]
 }
 
 model Schedule {
-  id            String   @id @default(cuid())
-  dayOfWeek     String   // Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu
-  startTime     String
-  endTime       String
-  programId     String
-  instructorId  String
-  maxCapacity   Int      @default(30)
-  currentBooked Int      @default(0)
-  room          String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  program       Program  @relation(fields: [programId], references: [id])
-  instructor    Instructor @relation(fields: [instructorId], references: [id])
-  bookings      Booking[]
+id            String @id @default(cuid())
+
+dayOfWeek     String
+
+startTime     String
+endTime       String
+
+room          String
+
+maxCapacity   Int @default(30)
+currentBooked Int @default(0)
+
+programId     String
+instructorId  String
+
+createdAt     DateTime @default(now())
+updatedAt     DateTime @updatedAt
+
+program       Program @relation(fields: [programId], references: [id])
+
+instructor    Instructor @relation(fields: [instructorId], references: [id])
+
+bookings      Booking[]
 }
 
 model Booking {
-  id          String   @id @default(cuid())
-  memberName  String
-  memberEmail String
-  memberPhone String
-  scheduleId  String
-  classDate   String
-  status      String   @default("confirmed") // confirmed, cancelled, completed
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  schedule    Schedule @relation(fields: [scheduleId], references: [id])
-  member      Member?  @relation(fields: [memberEmail], references: [email])
+id           String @id @default(cuid())
+
+memberName   String
+memberEmail  String
+memberPhone  String
+
+classDate    String
+
+status       String @default("confirmed")
+
+notes        String? @db.Text
+
+scheduleId   String
+
+createdAt    DateTime @default(now())
+updatedAt    DateTime @updatedAt
+
+schedule     Schedule @relation(fields: [scheduleId], references: [id])
+
+member       Member? @relation(fields: [memberEmail], references: [email])
 }
 
 model Article {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  excerpt     String
-  content     String
-  category    String   // Kesehatan, Yoga, Meditasi, Gaya Hidup
-  image       String
-  author      String
-  published   Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+id          String @id @default(cuid())
+
+title       String
+
+slug        String @unique
+
+excerpt     String @db.Text
+
+content     String @db.Text
+
+category    String
+
+image       String
+
+author      String
+
+published   Boolean @default(true)
+
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
 }
 
 model Gallery {
-  id          String   @id @default(cuid())
-  title       String
-  description String
-  image       String
-  category    String   // Kelas, Event, Komunitas, Fasilitas
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+id          String @id @default(cuid())
+
+title       String
+
+description String @db.Text
+
+image       String
+
+category    String
+
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
 }
 
 model Testimonial {
-  id          String   @id @default(cuid())
-  name        String
-  role        String
-  content     String
-  rating      Int      @default(5)
-  image       String
-  program     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+id          String @id @default(cuid())
+
+name        String
+
+role        String
+
+content     String @db.Text
+
+rating      Int @default(5)
+
+image       String
+
+program     String?
+
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
 }
 
 model MembershipPlan {
-  id          String   @id @default(cuid())
-  name        String   // Basic, Premium, Unlimited
-  price       Int
-  duration    String   // 1 Bulan, 3 Bulan, 6 Bulan, 12 Bulan
-  features    String   // comma-separated
-  popular     Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+id          String @id @default(cuid())
+
+name        String
+
+price       Int
+
+duration    String
+
+features    String @db.Text
+
+popular     Boolean @default(false)
+
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
 }
 
 model Admin {
-  id          String   @id @default(cuid())
-  name        String
-  email       String   @unique
-  password    String
-  role        String   @default("admin") // admin, superadmin
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+id          String @id @default(cuid())
+
+name        String
+
+email       String @unique
+
+password    String
+
+role        String @default("admin")
+
+createdAt   DateTime @default(now())
+updatedAt   DateTime @updatedAt
 }
 
 model Order {
-  id              String   @id @default(cuid())
-  orderType       String   // membership, booking
-  customerId      String?  // member id for membership orders
-  customerName    String
-  customerEmail   String
-  customerPhone   String
-  itemName        String   // membership plan name or class name
-  amount          Int      @default(0) // price in IDR
-  paymentMethod   String?  // BCA, BNI, Mandiri, GoPay, OVO, DANA, ShopeePay
-  paymentStatus   String   @default("unpaid") // unpaid, paid
-  status          String   @default("pending") // pending, confirmed, cancelled, completed
-  notes           String?
-  confirmedAt     String?
-  bookingId       String?  // reference to Booking if orderType=booking
-  membershipPlan  String?  // plan name if orderType=membership
-  planDuration    String?  // plan duration
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+id               String @id @default(cuid())
+
+orderType        String
+
+customerId       String?
+
+customerName     String
+
+customerEmail    String
+
+customerPhone    String
+
+itemName         String
+
+amount           Int @default(0)
+
+paymentMethod    String?
+
+paymentStatus    String @default("unpaid")
+
+status           String @default("pending")
+
+notes            String? @db.Text
+
+confirmedAt      String?
+
+bookingId        String?
+
+membershipPlan   String?
+
+planDuration     String?
+
+createdAt        DateTime @default(now())
+updatedAt        DateTime @updatedAt
 }
 
 model Notification {
-  id          String   @id @default(cuid())
-  type        String   // new_member, new_booking, payment_received
-  title       String
-  message     String
-  referenceId String?  // order id or booking id
-  isRead      Boolean  @default(false)
-  createdAt   DateTime @default(now())
+id          String @id @default(cuid())
+
+type        String
+
+title       String
+
+message     String @db.Text
+
+referenceId String?
+
+isRead      Boolean @default(false)
+
+createdAt   DateTime @default(now())
 }
